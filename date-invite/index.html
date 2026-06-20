@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Аяжан, у меня вопрос…</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito:wght@400;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin"
+			rel="stylesheet"
+		/>
+		<link rel="stylesheet" href="css/styles.css" />
+	</head>
+	<body>
+		<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+		<div class="stage">
+			<!-- ========== PAGE 1: GREETING ========== -->
+			<section class="view active card" id="view-greeting">
+				<div class="eyebrow">сообщение специально для тебя</div>
+				<h1>Привеееееет🤭</h1>
+				<p class="lead">
+					У меня к тебе серьёзный разговор… ну, почти серьёзный.
+				</p>
+				<p class="lead">
+					Я провёл небольшое расследование, и все улики ведут к одному выводу:
+					нам срочно нужно сходить куда-нибудь вдвоём 🕵️‍♂️💘
+				</p>
+				<div class="spacer"></div>
+				<button class="btn btn-primary" onclick="showView('choice')">
+					окей ❤️
+				</button>
+			</section>
+
+			<!-- ========== PAGE 2: YES / NO ========== -->
+			<section class="view card" id="view-choice">
+				<h2>Сходим на свидание? 🥺</h2>
+				<p class="lead">Подсказка: правильный ответ — слева 👀</p>
+				<div class="spacer"></div>
+				<div class="choice-row">
+					<button class="btn btn-primary" onclick="showView('category')">
+						да 🤍
+					</button>
+					<button class="btn btn-ghost" id="noBtn">нет 😢</button>
+				</div>
+			</section>
+
+			<!-- ========== PAGE 3: GOODBYE (NO) ========== -->
+			<section class="view card" id="view-goodbye">
+				<h2>Эх… ну ладно 🥲</h2>
+				<p class="lead">
+					Спасибо, что хотя бы дочитала до конца — это уже немало.
+				</p>
+				<p class="lead">
+					Ты паган, и я всё равно рад. Желаю тебе только самого лучшего и кучу
+					поводов улыбаться ✨
+				</p>
+				<p class="lead">Береги себя!</p>
+				<button
+					class="smalllink"
+					onclick="
+						resetNo()
+						showView('choice')
+					"
+				>
+					ой, я случайно… можно ещё разок? 👀
+				</button>
+			</section>
+
+			<!-- ========== PAGE 4: CATEGORY ========== -->
+			<section class="view card" id="view-category">
+				<div class="steps">шаг 1 из 2</div>
+				<h2>Ураа! 🎉</h2>
+				<p class="lead">
+					Теперь давай выберем настроение свидания. Кто ты сегодня?
+				</p>
+				<div class="cats" id="cats">
+					<button class="cat" data-cat="Уют и тепло (кофе и разговоры)">
+						<span class="emoji">☕</span><span class="t">Уют и тепло</span>
+					</button>
+					<button class="cat" data-cat="Кино и попкорн">
+						<span class="emoji">🎬</span><span class="t">Кино и попкорн</span>
+					</button>
+					<button class="cat" data-cat="Гурман (ресторан)">
+						<span class="emoji">🍝</span><span class="t">Гурман</span>
+					</button>
+					<button class="cat" data-cat="Прогулка и приключение">
+						<span class="emoji">🌃</span><span class="t">Прогулка</span>
+					</button>
+					<button class="cat" data-cat="Что-то творческое">
+						<span class="emoji">🎨</span><span class="t">Творческое</span>
+					</button>
+					<button class="cat" data-cat="Актив и веселье">
+						<span class="emoji">🎮</span><span class="t">Актив и веселье</span>
+					</button>
+					<button
+						class="cat span2"
+						data-cat="Нишевое и модное (современные места поесть)"
+					>
+						<span class="emoji">🥑</span><span class="t">Нишевое и модное</span>
+					</button>
+				</div>
+				<button
+					class="btn btn-primary"
+					id="catNext"
+					disabled
+					onclick="showView('datetime')"
+				>
+					дальше →
+				</button>
+			</section>
+
+			<!-- ========== PAGE 5: DATE & TIME ========== -->
+			<section class="view card" id="view-datetime">
+				<div class="steps">шаг 2 из 2</div>
+				<h2>Отлично! Когда тебе удобно? 🗓️</h2>
+				<p class="lead">Выбери день и время — и мы почти у цели.</p>
+
+				<div class="field">
+					<label for="dateInput">День</label>
+					<input type="date" id="dateInput" />
+				</div>
+				<div class="field">
+					<label for="timeInput">Время</label>
+					<select id="timeInput" disabled>
+						<option value="">Сначала выбери день</option>
+					</select>
+					<div class="hint" id="timeHint">
+						Будни (Пн–Пт): с 20:00 до полуночи · Выходные (Сб–Вс): с 13:00 до
+						полуночи
+					</div>
+				</div>
+
+				<p class="err" id="dtErr"></p>
+				<button class="btn btn-primary" id="finishBtn" onclick="finish()">
+					завершить ✨
+				</button>
+			</section>
+
+			<!-- ========== PAGE 6: THANK YOU ========== -->
+			<section class="view card" id="view-thanks">
+				<div class="eyebrow">это свидание 💫</div>
+				<h2>Значит согласна 💗</h2>
+
+				<div class="summary" id="summary"></div>
+				<p class="lead">
+					Я напишу тебе, чтобы подтвердить детали. До встречи 😊
+				</p>
+			</section>
+		</div>
+
+		<script src="js/app.js"></script>
+	</body>
+</html>

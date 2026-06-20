@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аяжан, у меня вопрос…</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito:wght@400;600;700;800&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+<style>
+:root{
+  --dusk-deep:#2a132e;
+  --dusk-mid:#5d2347;
+  --berry:#8c2f57;
+  --coral:#ff6f6a;
+  --coral-soft:#ff9d8a;
+  --gold:#f4c95d;
+  --blush:#ffe3dc;
+  --cream:#fff7f3;
+  --ink:#3a1f33;
+  --glass:rgba(255,247,243,0.10);
+  --glass-line:rgba(255,247,243,0.22);
+  --radius:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{height:100%;}
+body{
+  font-family:"Nunito",system-ui,sans-serif;
+  -webkit-text-size-adjust:100%;
+  color:var(--cream);
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(244,201,93,0.18), transparent 60%),
+    radial-gradient(900px 700px at 0% 110%, rgba(255,111,106,0.20), transparent 55%),
+    linear-gradient(160deg, var(--dusk-deep), var(--dusk-mid) 60%, var(--berry));
+  background-attachment:fixed;
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* floating hearts ambient */
+.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;}
+.hearts span{
+  position:absolute;bottom:-40px;font-size:18px;opacity:0;
+  animation:rise linear infinite;
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.25));
+}
+@keyframes rise{
+  0%{transform:translateY(0) rotate(0);opacity:0;}
+  10%{opacity:.7;}
+  90%{opacity:.7;}
+  100%{transform:translateY(-110vh) rotate(60deg);opacity:0;}
+}
+
+.stage{position:relative;z-index:1;width:100%;max-width:540px;}
+
+.card{
+  background:var(--glass);
+  border:1px solid var(--glass-line);
+  border-radius:var(--radius);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.6);
+  padding:40px 32px;
+  text-align:center;
+  animation:pop .5s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98);}to{opacity:1;transform:none;}}
+
+.view{display:none;}
+.view.active{display:block;}
+
+.eyebrow{
+  font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold);font-weight:800;margin-bottom:14px;
+}
+h1{
+  font-family:"Cormorant Garamond",serif;
+  font-weight:600;line-height:1.05;
+  font-size:clamp(2.1rem,6vw,3rem);
+  margin-bottom:16px;color:var(--cream);
+}
+h2{
+  font-family:"Cormorant Garamond",serif;
+  font-weight:600;line-height:1.1;
+  font-size:clamp(1.7rem,5vw,2.3rem);margin-bottom:14px;
+}
+p.lead{font-size:1.06rem;line-height:1.6;color:var(--blush);margin-bottom:10px;}
+p.lead + p.lead{margin-top:4px;}
+.spacer{height:26px;}
+
+/* buttons */
+.btn{
+  font-family:"Nunito",sans-serif;font-weight:800;font-size:1.05rem;
+  border:none;cursor:pointer;border-radius:999px;
+  padding:15px 30px;color:#fff;
+  transition:transform .15s ease, box-shadow .2s ease, background .2s ease;
+}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px;}
+.btn-primary{
+  background:linear-gradient(135deg,var(--coral),var(--coral-soft));
+  box-shadow:0 14px 30px -10px rgba(255,111,106,.8);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 36px -12px rgba(255,111,106,.9);}
+.btn-ghost{
+  background:transparent;border:1.5px solid var(--glass-line);color:var(--cream);
+}
+.btn-ghost:hover{background:rgba(255,255,255,.08);}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;}
+
+.choice-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+#noBtn{transition:left .22s ease, top .22s ease, transform .15s ease;}
+
+.steps{font-size:.8rem;letter-spacing:.1em;color:var(--gold);font-weight:700;margin-bottom:10px;text-transform:uppercase;}
+
+/* category grid */
+.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0;}
+.cat{
+  background:rgba(255,255,255,.06);
+  border:1.5px solid var(--glass-line);
+  border-radius:16px;padding:16px 12px;cursor:pointer;text-align:left;
+  transition:transform .15s ease, border-color .2s ease, background .2s ease;
+}
+.cat:hover{transform:translateY(-2px);background:rgba(255,255,255,.10);}
+.cat:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
+.cat .emoji{font-size:1.7rem;display:block;margin-bottom:6px;}
+.cat .t{font-weight:800;font-size:1rem;margin-bottom:2px;}
+.cat .d{font-size:.82rem;color:var(--blush);line-height:1.35;}
+.cat.selected{border-color:var(--coral);background:rgba(255,111,106,.18);box-shadow:0 0 0 1px var(--coral) inset;}
+.cat.span2{grid-column:1 / -1;}
+
+/* form */
+.field{text-align:left;margin:16px 0;}
+.field label{display:block;font-weight:700;margin-bottom:8px;font-size:.95rem;}
+.field input, .field select{
+  width:100%;padding:13px 14px;border-radius:14px;
+  border:1.5px solid var(--glass-line);
+  background:rgba(255,255,255,.92);color:var(--ink);
+  font-family:"Nunito",sans-serif;font-size:1rem;font-weight:600;
+}
+.field input:focus, .field select:focus{outline:3px solid var(--gold);outline-offset:1px;}
+.hint{font-size:.82rem;color:var(--blush);margin-top:6px;line-height:1.4;}
+
+.summary{
+  text-align:left;background:rgba(255,255,255,.07);border:1px solid var(--glass-line);
+  border-radius:16px;padding:16px 18px;margin:18px 0;
+}
+.summary div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:.96rem;}
+.summary div span:first-child{color:var(--blush);}
+.summary div span:last-child{font-weight:800;text-align:right;}
+
+.smalllink{display:inline-block;margin-top:18px;color:var(--gold);font-weight:700;
+  background:none;border:none;cursor:pointer;font-size:.92rem;text-decoration:underline;font-family:inherit;}
+.err{color:#ffd2cd;font-weight:700;margin-top:12px;min-height:1.2em;}
+
+@media (max-width:480px){
+  body{padding:14px;}
+  .card{padding:26px 20px;}
+  h1{font-size:clamp(1.75rem,8.5vw,2.3rem);}
+  h2{font-size:clamp(1.5rem,7vw,2rem);}
+  p.lead{font-size:1rem;line-height:1.55;}
+  .btn{padding:14px 24px;font-size:1rem;}
+  .cats{grid-template-columns:1fr;gap:10px;}
+  .cat{padding:14px;}
+  .choice-row{gap:12px;}
+}
+/* низкий экран (телефон): прижать к верху, чтобы контент не обрезался и прокручивался */
+@media (max-height:760px){
+  body{align-items:flex-start;}
+}
+@media (prefers-reduced-motion:reduce){
+  .hearts{display:none;}
+  .card,.btn,.cat,#noBtn{animation:none!important;transition:none!important;}
+}
+
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<div class="stage">
+
+  <!-- ========== PAGE 1: GREETING ========== -->
+  <section class="view active card" id="view-greeting">
+    <div class="eyebrow">сообщение специально для тебя</div>
+    <h1>Привеет, Аяжан 🤭</h1>
+    <p class="lead">У меня к тебе серьёзный разговор… ну, почти серьёзный.</p>
+    <p class="lead">Я провёл небольшое расследование, и все улики ведут к одному выводу: нам срочно нужно сходить куда-нибудь вдвоём 🕵️‍♂️💘</p>
+    <p class="lead">Только не пугайся раньше времени — сначала просто нажми кнопку 😌</p>
+    <div class="spacer"></div>
+    <button class="btn btn-primary" onclick="showView('choice')">окей ❤️</button>
+  </section>
+
+  <!-- ========== PAGE 2: YES / NO ========== -->
+  <section class="view card" id="view-choice">
+    <h2>Ну что, пойдёшь со мной на свидание? 🥺</h2>
+    <p class="lead">Подсказка: правильный ответ — слева 👀</p>
+    <div class="spacer"></div>
+    <div class="choice-row">
+      <button class="btn btn-primary" onclick="showView('category')">да 🤍</button>
+      <button class="btn btn-ghost" id="noBtn">нет 😢</button>
+    </div>
+  </section>
+
+  <!-- ========== PAGE 3: GOODBYE (NO) ========== -->
+  <section class="view card" id="view-goodbye">
+    <h2>Эх… ну ладно 🥲</h2>
+    <p class="lead">Спасибо, что хотя бы дочитала до конца — это уже немало.</p>
+    <p class="lead">Ты классная, и я всё равно рад, что ты есть. Желаю тебе только самого лучшего и кучу поводов улыбаться ✨</p>
+    <p class="lead">Береги себя!</p>
+    <button class="smalllink" onclick="resetNo();showView('choice')">ой, я случайно… можно ещё разок? 👀</button>
+  </section>
+
+  <!-- ========== PAGE 4: CATEGORY ========== -->
+  <section class="view card" id="view-category">
+    <div class="steps">шаг 1 из 2</div>
+    <h2>Ураа! 🎉</h2>
+    <p class="lead">Теперь давай выберем настроение свидания. Кто ты сегодня?</p>
+    <div class="cats" id="cats">
+      <button class="cat" data-cat="Уют и тепло (кофе и разговоры)"><span class="emoji">☕</span><span class="t">Уют и тепло</span><span class="d">Кофе, разговоры, ламповое место</span></button>
+      <button class="cat" data-cat="Кино и попкорн"><span class="emoji">🎬</span><span class="t">Кино и попкорн</span><span class="d">Фильм и что-нибудь вкусное</span></button>
+      <button class="cat" data-cat="Гурман (ресторан)"><span class="emoji">🍝</span><span class="t">Гурман</span><span class="d">Классный ресторан, вкусно поесть</span></button>
+      <button class="cat" data-cat="Прогулка и приключение"><span class="emoji">🌃</span><span class="t">Прогулка</span><span class="d">Гуляем по городу, спонтанность</span></button>
+      <button class="cat" data-cat="Что-то творческое"><span class="emoji">🎨</span><span class="t">Творческое</span><span class="d">Выставка, мастер-класс, необычное</span></button>
+      <button class="cat" data-cat="Актив и веселье"><span class="emoji">🎮</span><span class="t">Актив и веселье</span><span class="d">Игры, развлечения, движ</span></button>
+      <button class="cat span2" data-cat="Нишевое и модное (современные места поесть)"><span class="emoji">🥑</span><span class="t">Нишевое и модное</span><span class="d">Современные места поесть: спешелти-кофе, новые кафе, необычная кухня</span></button>
+    </div>
+    <button class="btn btn-primary" id="catNext" disabled onclick="showView('datetime')">дальше →</button>
+  </section>
+
+  <!-- ========== PAGE 5: DATE & TIME ========== -->
+  <section class="view card" id="view-datetime">
+    <div class="steps">шаг 2 из 2</div>
+    <h2>Отлично! Когда тебе удобно? 🗓️</h2>
+    <p class="lead">Выбери день и время — и мы почти у цели.</p>
+
+    <div class="field">
+      <label for="dateInput">День</label>
+      <input type="date" id="dateInput">
+    </div>
+    <div class="field">
+      <label for="timeInput">Время</label>
+      <select id="timeInput" disabled><option value="">Сначала выбери день</option></select>
+      <div class="hint" id="timeHint">Будни (Пн–Пт): с 20:00 до полуночи · Выходные (Сб–Вс): с 13:00 до полуночи</div>
+    </div>
+
+    <p class="err" id="dtErr"></p>
+    <button class="btn btn-primary" id="finishBtn" onclick="finish()">завершить ✨</button>
+  </section>
+
+  <!-- ========== PAGE 6: THANK YOU ========== -->
+  <section class="view card" id="view-thanks">
+    <div class="eyebrow">это свидание 💫</div>
+    <h2>Спасибо, что согласилась! 💗</h2>
+    <p class="lead">Я уже волнуюсь как первоклассник перед линейкой. Всё записал — теперь дело за мной.</p>
+    <div class="summary" id="summary"></div>
+    <p class="lead">Я напишу тебе, чтобы подтвердить детали. До встречи, Аяжан 😊</p>
+  </section>
+
+</div>
+
+<script>
+/* =====================================================================
+   ОТПРАВКА ДАННЫХ НА ПОЧТУ — через FormSubmit (без регистрации и ключей)
+   ---------------------------------------------------------------------
+   Данные со свидания приходят на этот адрес:
+*/
+const RECIPIENT_EMAIL = "forthedateneed@gmail.com";
+/*
+   ВАЖНО (сделать один раз):
+   При самой ПЕРВОЙ отправке формы FormSubmit пришлёт на forthedateneed@gmail.com
+   письмо "Activate Form / Confirm your email". Открой его и нажми кнопку
+   активации — после этого все данные будут приходить автоматически.
+   Совет: отправь форму сам(а) один раз для активации, прежде чем давать сайт ей.
+
+   ВАЖНО #2: отправка работает только на "живом" сайте (хостинг или открытый
+   файл index.html в браузере). Внутри онлайн-предпросмотров запрос может
+   блокироваться — это нормально, на развёрнутом сайте всё работает.
+===================================================================== */
+const FORM_ENDPOINT = "https://formsubmit.co/ajax/" + RECIPIENT_EMAIL;
+
+/* ОТЛАДКА: пока true — на странице показывается реальный ответ FormSubmit.
+   ОБЯЗАТЕЛЬНО поставь false перед тем, как отправить сайт Аяжан! */
+const DEBUG = true;
+
+/* ---------- state ---------- */
+const dateState = { category:null, date:null, time:null };
+
+/* ---------- navigation ---------- */
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const el = document.getElementById('view-'+id);
+  el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- floating hearts ---------- */
+(function makeHearts(){
+  const wrap = document.getElementById('hearts');
+  const glyphs = ['❤️','💕','💖','🤍','💗','💘'];
+  for(let i=0;i<14;i++){
+    const s=document.createElement('span');
+    s.textContent = glyphs[i%glyphs.length];
+    s.style.left = Math.random()*100+'vw';
+    s.style.fontSize = (12+Math.random()*22)+'px';
+    s.style.animationDuration = (9+Math.random()*9)+'s';
+    s.style.animationDelay = (Math.random()*9)+'s';
+    wrap.appendChild(s);
+  }
+})();
+
+/* ---------- runaway "No" button (3 dodges, then catchable) ---------- */
+const noBtn = document.getElementById('noBtn');
+let dodges = 0;
+let homeX = null, homeY = null;       // "домашняя" позиция кнопки
+function dodgeNo(e){
+  if(e && e.type==='touchstart' && e.cancelable) e.preventDefault();
+  if(dodges>=3) return;               // пойман — теперь по нему можно нажать
+  dodges++;
+
+  const pad = 10;
+  const w = noBtn.offsetWidth, h = noBtn.offsetHeight;
+  const rect = noBtn.getBoundingClientRect();
+
+  // запомнить дом при первом уклонении
+  if(homeX === null){ homeX = rect.left; homeY = rect.top; }
+
+  const ccx = rect.left + w/2, ccy = rect.top + h/2;   // центр кнопки
+
+  // координаты указателя / пальца
+  let px = ccx, py = ccy;
+  if(e && e.touches && e.touches[0]){ px = e.touches[0].clientX; py = e.touches[0].clientY; }
+  else if(e && e.clientX != null){ px = e.clientX; py = e.clientY; }
+
+  // направление "от указателя"; если совпали — случайное
+  let dx = ccx - px, dy = ccy - py;
+  if(Math.hypot(dx,dy) < 1){ const a = Math.random()*Math.PI*2; dx = Math.cos(a); dy = Math.sin(a); }
+  const len = Math.hypot(dx, dy) || 1;
+
+  // маленький шаг от текущей позиции
+  const hop = 34;
+  let nx = rect.left + (dx/len)*hop;
+  let ny = rect.top  + (dy/len)*hop;
+
+  // не отходить далеко от дома: макс. радиус ~55px
+  const maxR = 55;
+  let offx = nx - homeX, offy = ny - homeY;
+  const off = Math.hypot(offx, offy);
+  if(off > maxR){ nx = homeX + offx/off*maxR; ny = homeY + offy/off*maxR; }
+
+  // и всё равно держать в пределах окна
+  nx = Math.max(pad, Math.min(window.innerWidth  - w - pad, nx));
+  ny = Math.max(pad, Math.min(window.innerHeight - h - pad, ny));
+
+  noBtn.style.position = 'fixed';
+  noBtn.style.left = nx + 'px';
+  noBtn.style.top  = ny + 'px';
+  noBtn.style.transform = 'rotate(' + (Math.random()*8 - 4) + 'deg)';
+  if(dodges>=3) noBtn.textContent = 'ну ладно, нет так нет 😔';
+}
+function resetNo(){
+  dodges=0; homeX=null; homeY=null;
+  noBtn.removeAttribute('style');
+  noBtn.textContent='нет 😢';
+}
+noBtn.addEventListener('mouseenter', dodgeNo);
+noBtn.addEventListener('touchstart', dodgeNo, {passive:false});
+noBtn.addEventListener('click', ()=>{ resetNo(); showView('goodbye'); });
+
+/* ---------- category selection ---------- */
+const catNext = document.getElementById('catNext');
+document.querySelectorAll('#cats .cat').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    document.querySelectorAll('#cats .cat').forEach(x=>x.classList.remove('selected'));
+    c.classList.add('selected');
+    dateState.category = c.dataset.cat;
+    catNext.disabled = false;
+  });
+});
+
+/* ---------- date & time logic ---------- */
+const dateInput = document.getElementById('dateInput');
+const timeInput = document.getElementById('timeInput');
+const dtErr = document.getElementById('dtErr');
+const DAY_NAMES = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+
+// сегодня как минимальная дата
+(function(){
+  const t=new Date();
+  const iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  dateInput.min=iso;
+})();
+
+// будни (Пн–Пт) -> с 20:00 ; выходные (Сб, Вс) -> с 13:00  (можно поменять при желании)
+function startHourFor(day){ return (day>=1 && day<=5) ? 20 : 13; }
+
+function buildSlots(day){
+  const start=startHourFor(day);
+  const slots=[];
+  for(let h=start;h<=23;h++){
+    slots.push(String(h).padStart(2,'0')+':00');
+    slots.push(String(h).padStart(2,'0')+':30');
+  }
+  slots.push('00:00'); // полночь — верхняя граница
+  return slots;
+}
+
+dateInput.addEventListener('change', ()=>{
+  dtErr.textContent='';
+  const v=dateInput.value;
+  if(!v){ timeInput.innerHTML='<option value="">Сначала выбери день</option>'; timeInput.disabled=true; return; }
+  const [y,m,d]=v.split('-').map(Number);
+  const day=new Date(y,m-1,d).getDay();
+  const slots=buildSlots(day);
+  timeInput.innerHTML='<option value="">— выбери время —</option>'+
+    slots.map(s=> '<option value="'+s+'">'+(s==='00:00'?'00:00 (полночь)':s)+'</option>').join('');
+  timeInput.disabled=false;
+});
+
+/* ---------- debug panel (показывает ответ FormSubmit на странице) ---------- */
+function showDebug(text){
+  if(!DEBUG) return;
+  let box = document.getElementById('debugBox');
+  if(!box){
+    box = document.createElement('div');
+    box.id='debugBox';
+    box.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;'+
+      'background:#1a0f1d;color:#ffe3dc;border:1px solid #ff6f6a;border-radius:12px;'+
+      'padding:12px 14px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;'+
+      'max-height:42vh;overflow:auto;white-space:pre-wrap;'+
+      'box-shadow:0 12px 30px rgba(0,0,0,.55);';
+    document.body.appendChild(box);
+  }
+  box.textContent = '🐞 DEBUG (выключи: DEBUG=false в app.js)\n\n' + text;
+}
+
+/* ---------- finish: send email, then thank-you ---------- */
+async function finish(){
+  dtErr.textContent='';
+  dateState.date = dateInput.value;
+  dateState.time = timeInput.value;
+
+  if(!dateState.date){ dtErr.textContent='Выбери, пожалуйста, день 🙏'; return; }
+  if(!dateState.time){ dtErr.textContent='И выбери удобное время 🙏'; return; }
+
+  const [y,m,d]=dateState.date.split('-').map(Number);
+  const dayName = DAY_NAMES[new Date(y,m-1,d).getDay()];
+  const prettyDate = String(d).padStart(2,'0')+'.'+String(m).padStart(2,'0')+'.'+y+' ('+dayName+')';
+
+  const btn=document.getElementById('finishBtn');
+  btn.disabled=true; const old=btn.textContent; btn.textContent='отправляю… 💌';
+
+  // отправка письма на forthedateneed@gmail.com (best-effort: даже если не ушло, переходим к финалу)
+  try{
+    const res = await fetch(FORM_ENDPOINT,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({
+        _subject:'💗 Аяжан согласилась на свидание!',
+        _template:'table',
+        _captcha:'false',
+        'Имя':'Аяжан',
+        'Категория свидания': dateState.category,
+        'Дата': prettyDate,
+        'Время': dateState.time
+      })
+    });
+    // читаем реальный ответ FormSubmit
+    let bodyText;
+    try { bodyText = JSON.stringify(await res.clone().json(), null, 2); }
+    catch { bodyText = await res.text(); }
+    if(!res.ok) console.warn('FormSubmit ответил статусом', res.status);
+    showDebug('HTTP ' + res.status + ' ' + res.statusText + '\nОтвет FormSubmit:\n' + bodyText +
+      '\n\nЕсли success:"true" — письмо ушло (проверь почту/спам).' +
+      '\nЕсли просят активировать — открой письмо "Activate Form" на forthedateneed@gmail.com.');
+  }catch(err){
+    console.error('Не удалось отправить письмо:', err);
+    showDebug('СЕТЕВАЯ ОШИБКА — запрос не ушёл.\n' + err +
+      '\n\nВероятные причины:\n• страница открыта как file:// (нужен Live Server / хостинг)\n• это онлайн-предпросмотр (там запросы блокируются)');
+  }
+
+  // сводка на финальной странице
+  document.getElementById('summary').innerHTML =
+    '<div><span>Свидание</span><span>'+dateState.category+'</span></div>'+
+    '<div><span>День</span><span>'+prettyDate+'</span></div>'+
+    '<div><span>Время</span><span>'+(dateState.time==='00:00'?'00:00 (полночь)':dateState.time)+'</span></div>';
+
+  btn.disabled=false; btn.textContent=old;
+  showView('thanks');
+}
+
+</script>
+</body>
+</html>
